@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Prisma } from "@prisma/client";
 import Link from "next/link";
 import { BookOpen, ChevronLeft, ChevronRight, Filter, LibraryBig, LockKeyhole, Search, Sparkles } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -29,9 +30,9 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
   const subjects = offerings.map((item) => item.subject);
   const validSubjectIds = new Set(subjects.map((item) => item.id));
   const subjectId = params.subject && validSubjectIds.has(params.subject) ? params.subject : undefined;
-  const baseWhere = {
+  const baseWhere: Prisma.QuestionWhereInput = {
     status: "PUBLISHED" as const,
-    type: { in: ["MCQ", "TRUE_FALSE", "ASSERTION_REASON"] as const },
+    type: { in: ["MCQ", "TRUE_FALSE", "ASSERTION_REASON"] },
     topic: {
       isActive: true,
       chapter: {

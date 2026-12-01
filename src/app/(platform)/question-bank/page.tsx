@@ -6,6 +6,7 @@ import { getAccessDecision } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { parseQuestionBankFilters } from "@/lib/question-bank";
+import { QuestionPractice } from "@/components/question-practice";
 
 export const metadata: Metadata = { title: "Question Bank" };
 const PAGE_SIZE = 20;
@@ -30,6 +31,7 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
   const subjectId = params.subject && validSubjectIds.has(params.subject) ? params.subject : undefined;
   const baseWhere = {
     status: "PUBLISHED" as const,
+    type: { in: ["MCQ", "TRUE_FALSE", "ASSERTION_REASON"] as const },
     topic: {
       isActive: true,
       chapter: {
@@ -65,6 +67,7 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
       difficulty: true,
       marks: true,
       estimatedSeconds: true,
+      options: { orderBy: { sequence: "asc" as const }, select: { id: true, label: true, textEn: true, textHi: true } },
       topic: {
         select: {
           titleEn: true,
@@ -123,8 +126,9 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
 
           {questions.length ? <div className="mt-4 space-y-4">{questions.map((question, index) => <article key={question.id} className="surface rounded-2xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-wider"><span className="rounded-full bg-brand-50 px-2.5 py-1 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200">{question.topic.chapter.offering.subject.nameEn}</span><span className="rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-muted">{question.difficulty}</span><span className="rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-muted">{question.type.replaceAll("_", " ")}</span><span className="ml-auto text-muted">{question.marks} {question.marks === 1 ? "mark" : "marks"}</span></div>
-            <p className="mt-4 text-sm font-bold leading-7">{(filters.page - 1) * PAGE_SIZE + index + 1}. {question.stemEn}</p>
+            <p className="mt-4 text-sm font-bold leading-7">{(currentPage - 1) * PAGE_SIZE + index + 1}. {question.stemEn}</p>
             {question.stemHi && <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted">{question.stemHi}</p>}
+            <QuestionPractice questionId={question.id} options={question.options} />
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ui pt-3 text-xs text-muted"><span className="flex items-center gap-1.5"><BookOpen size={14} /> {question.topic.chapter.titleEn} · {question.topic.titleEn}</span><Link href={`/learn/${question.topic.chapter.id}`} className="focus-ring inline-flex items-center gap-1 rounded-lg font-black text-brand-600 hover:underline">Review chapter <ChevronRight size={14} /></Link></div>
           </article>)}</div> : <section className="surface mt-4 rounded-3xl p-8 text-center"><Sparkles className="mx-auto text-brand-600" size={28} /><h2 className="mt-3 text-xl font-black">No published questions found</h2><p className="mt-2 text-sm leading-6 text-muted">Try another keyword or filter. New questions appear here only after editorial approval.</p><Link href="/question-bank" className="focus-ring mt-5 inline-flex rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-black text-white">Clear filters</Link></section>}
 

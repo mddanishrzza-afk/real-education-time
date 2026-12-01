@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, BookOpenText, ClipboardCheck, KeyRound, LayoutDashboard, MessageCircleQuestion, ShieldCheck } from "lucide-react";
+import { BarChart3, BookOpenText, ClipboardCheck, KeyRound, LayoutDashboard, LibraryBig, MessageCircleQuestion, ShieldCheck } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 const items = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/learn", label: "Learn", icon: BookOpenText },
+  { href: "/question-bank", label: "Questions", icon: LibraryBig },
   { href: "/tests", label: "Tests", icon: ClipboardCheck },
   { href: "/doubts", label: "Tutor", icon: MessageCircleQuestion },
   { href: "/analytics", label: "Stats", icon: BarChart3 },
@@ -20,11 +21,11 @@ export function NavLinks({ mobile = false, role = "STUDENT" }: { mobile?: boolea
     : items;
   if (mobile) {
     return (
-      <nav className={role === "ADMIN" ? "grid grid-cols-2 gap-1" : "grid grid-cols-6 gap-0.5"} aria-label="Main navigation">
+      <nav className={role === "ADMIN" ? "grid grid-cols-2 gap-1" : "grid grid-cols-7 gap-0.5"} aria-label="Main navigation">
         {visibleItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
-            <Link key={href} href={href} className={`focus-ring flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-bold ${active ? "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200" : "text-slate-500 dark:text-slate-400"}`}>
+            <Link key={href} href={href} className={`focus-ring flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-bold sm:text-[11px] ${active ? "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200" : "text-slate-500 dark:text-slate-400"}`}>
               <Icon size={19} strokeWidth={active ? 2.5 : 2} />{label}
             </Link>
           );

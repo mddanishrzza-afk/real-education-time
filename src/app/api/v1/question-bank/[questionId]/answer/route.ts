@@ -62,9 +62,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
     if (!correct) throw new ApiError(409, "ANSWER_KEY_UNAVAILABLE", "The answer key for this question is not ready.");
 
     const grade = gradeQuestionAnswer({ isCorrect: selected.isCorrect, marks: question.marks, negativeMarks: question.negativeMarks });
+    const attempt = await prisma.questionPracticeAttempt.create({
+      data: {
+        studentId: profile.id,
+        questionId: question.id,
+        selectedOptionId: selected.id,
+        isCorrect: grade.isCorrect,
+        marksAwarded: grade.score,
+        maxScore: grade.maxScore,
+      },
+      select: { id: true, createdAt: true },
+    });
     return NextResponse.json({
       result: {
         ...grade,
+        attemptId: attempt.id,
+        attemptedAt: attempt.createdAt.toISOString(),
         selectedOptionId: selected.id,
         correctOption: { id: correct.id, label: correct.label, textEn: correct.textEn, textHi: correct.textHi },
         explanationEn: question.explanationEn,

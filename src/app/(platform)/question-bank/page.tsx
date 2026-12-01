@@ -51,40 +51,38 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
     } : {}),
   };
 
-  const [questions, total] = access.allowed ? await Promise.all([
-    prisma.question.findMany({
-      where: baseWhere,
-      select: {
-        id: true,
-        publicId: true,
-        stemEn: true,
-        stemHi: true,
-        type: true,
-        difficulty: true,
-        marks: true,
-        estimatedSeconds: true,
-        topic: {
-          select: {
-            titleEn: true,
-            titleHi: true,
-            chapter: {
-              select: {
-                id: true,
-                titleEn: true,
-                offering: { select: { subject: { select: { nameEn: true } } } },
-              },
+  const total = access.allowed ? await prisma.question.count({ where: baseWhere }) : 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(filters.page, pageCount);
+  const questions = access.allowed ? await prisma.question.findMany({
+    where: baseWhere,
+    select: {
+      id: true,
+      publicId: true,
+      stemEn: true,
+      stemHi: true,
+      type: true,
+      difficulty: true,
+      marks: true,
+      estimatedSeconds: true,
+      topic: {
+        select: {
+          titleEn: true,
+          titleHi: true,
+          chapter: {
+            select: {
+              id: true,
+              titleEn: true,
+              offering: { select: { subject: { select: { nameEn: true } } } },
             },
           },
         },
       },
-      orderBy: [{ topic: { chapter: { sequence: "asc" } } }, { createdAt: "desc" }],
-      skip: (filters.page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-    }),
-    prisma.question.count({ where: baseWhere }),
-  ]) : [[], 0];
-
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    },
+    orderBy: [{ topic: { chapter: { sequence: "asc" } } }, { createdAt: "desc" }],
+    skip: (currentPage - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+  }) : [];
   const buildHref = (page: number) => {
     const next = new URLSearchParams();
     if (filters.query) next.set("q", filters.query);
@@ -130,7 +128,7 @@ export default async function QuestionBankPage({ searchParams }: { searchParams:
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ui pt-3 text-xs text-muted"><span className="flex items-center gap-1.5"><BookOpen size={14} /> {question.topic.chapter.titleEn} · {question.topic.titleEn}</span><Link href={`/learn/${question.topic.chapter.id}`} className="focus-ring inline-flex items-center gap-1 rounded-lg font-black text-brand-600 hover:underline">Review chapter <ChevronRight size={14} /></Link></div>
           </article>)}</div> : <section className="surface mt-4 rounded-3xl p-8 text-center"><Sparkles className="mx-auto text-brand-600" size={28} /><h2 className="mt-3 text-xl font-black">No published questions found</h2><p className="mt-2 text-sm leading-6 text-muted">Try another keyword or filter. New questions appear here only after editorial approval.</p><Link href="/question-bank" className="focus-ring mt-5 inline-flex rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-black text-white">Clear filters</Link></section>}
 
-          {total > PAGE_SIZE && <nav className="mt-6 flex items-center justify-between" aria-label="Question bank pagination"><Link aria-disabled={filters.page <= 1} tabIndex={filters.page <= 1 ? -1 : 0} className={`focus-ring inline-flex items-center gap-2 rounded-xl border border-ui px-4 py-2.5 text-sm font-bold ${filters.page <= 1 ? "pointer-events-none opacity-40" : "hover:border-brand-400"}`} href={buildHref(Math.max(1, filters.page - 1))}><ChevronLeft size={16} /> Previous</Link><span className="text-xs font-bold text-muted">Page {filters.page} of {pageCount}</span><Link aria-disabled={filters.page >= pageCount} tabIndex={filters.page >= pageCount ? -1 : 0} className={`focus-ring inline-flex items-center gap-2 rounded-xl border border-ui px-4 py-2.5 text-sm font-bold ${filters.page >= pageCount ? "pointer-events-none opacity-40" : "hover:border-brand-400"}`} href={buildHref(Math.min(pageCount, filters.page + 1))}>Next <ChevronRight size={16} /></Link></nav>}
+          {total > PAGE_SIZE && <nav className="mt-6 flex items-center justify-between" aria-label="Question bank pagination"><Link aria-disabled={filters.page <= 1} tabIndex={filters.page <= 1 ? -1 : 0} className={`focus-ring inline-flex items-center gap-2 rounded-xl border border-ui px-4 py-2.5 text-sm font-bold ${filters.page <= 1 ? "pointer-events-none opacity-40" : "hover:border-brand-400"}`} href={buildHref(Math.max(1, filters.page - 1))}><ChevronLeft size={16} /> Previous</Link><span className="text-xs font-bold text-muted">Page {currentPage} of {pageCount}</span><Link aria-disabled={filters.page >= pageCount} tabIndex={filters.page >= pageCount ? -1 : 0} className={`focus-ring inline-flex items-center gap-2 rounded-xl border border-ui px-4 py-2.5 text-sm font-bold ${filters.page >= pageCount ? "pointer-events-none opacity-40" : "hover:border-brand-400"}`} href={buildHref(Math.min(pageCount, filters.page + 1))}>Next <ChevronRight size={16} /></Link></nav>}
         </>
       )}
     </div>

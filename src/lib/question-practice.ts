@@ -14,7 +14,7 @@ export function gradeQuestionAnswer(input: {
   const negativeMarks = Number.isFinite(input.negativeMarks) ? Math.max(0, input.negativeMarks) : 0;
   return {
     isCorrect: input.isCorrect,
-    score: input.isCorrect ? marks : -negativeMarks,
+    score: input.isCorrect ? marks : negativeMarks > 0 ? -negativeMarks : 0,
     maxScore: marks,
   };
 }

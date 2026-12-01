@@ -69,7 +69,7 @@ export function QuestionPractice({
               className={`focus-ring flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-sm leading-6 transition disabled:cursor-default ${isCorrectOption ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100" : isWrongSelection ? "border-rose-400 bg-rose-50 text-rose-900 dark:bg-rose-500/10 dark:text-rose-100" : selected ? "border-brand-500 bg-brand-50 dark:bg-brand-500/10" : "border-ui hover:border-brand-300"}`}
             >
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--surface-soft)] text-xs font-black">{option.label}</span>
-              <span className="flex-1 pt-0.5 font-semibold">{option.textEn}</span>
+              <span className="flex-1 pt-0.5 font-semibold">{option.textEn}{option.textHi && <span className="mt-1 block text-xs font-medium text-muted">{option.textHi}</span>}</span>
               {result && isCorrectOption && <CheckCircle2 className="mt-1 shrink-0 text-emerald-600" size={17} />}
               {result && isWrongSelection && <CircleX className="mt-1 shrink-0 text-rose-600" size={17} />}
             </button>
@@ -89,7 +89,7 @@ export function QuestionPractice({
               {result.isCorrect ? <CheckCircle2 size={18} /> : <CircleX size={18} />}
               {result.isCorrect ? "Correct answer!" : "Not quite. Review the correct answer."}
             </p>
-            <span className="rounded-lg bg-white/70 px-3 py-1.5 text-xs font-black text-ink-950 dark:bg-black/20 dark:text-white">{result.score > 0 ? "+" : ""}{result.score} / {result.maxScore} marks</span>
+            <span className="rounded-lg bg-white/70 px-3 py-1.5 text-xs font-black text-ink-950 dark:bg-black/20 dark:text-white">{result.score > 0 ? "+" : ""}{result.score} / {result.maxScore} marks for this question</span>
           </div>
           <p className="mt-3 text-sm font-bold text-ink-950 dark:text-white">Correct answer: {result.correctOption.label}. {result.correctOption.textEn}</p>
           {result.explanationEn && <div className="mt-3 border-t border-current/10 pt-3"><p className="text-[10px] font-black uppercase tracking-wider text-muted">Explanation</p><p className="mt-1 whitespace-pre-line text-sm leading-6 text-ink-900 dark:text-slate-100">{result.explanationEn}</p>{result.explanationHi && <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted">{result.explanationHi}</p>}</div>}

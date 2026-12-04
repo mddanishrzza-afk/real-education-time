@@ -23,7 +23,12 @@ export async function POST(request: Request) {
         if (!record || record.expiresAt <= new Date()) {
           throw new ApiError(400, "INVALID_RESET_TOKEN", "This password-reset link is invalid or has expired.");
         }
-        await tx.passwordResetToken.delete({ where: { id: record.id } });
+        const deleted = await tx.passwordResetToken.deleteMany({
+          where: { id: record.id, tokenHash },
+        });
+        if (deleted.count !== 1) {
+          throw new ApiError(400, "INVALID_RESET_TOKEN", "This password-reset link is invalid or has expired.");
+        }
         await tx.passwordResetToken.deleteMany({ where: { userId: record.userId } });
         await tx.session.deleteMany({ where: { userId: record.userId } });
         await tx.user.update({ where: { id: record.userId }, data: { passwordHash } });

@@ -98,11 +98,11 @@ export async function getTestForRunner(slug: string) {
 }
 
 export async function getDashboardData(studentId: string) {
-  const [attempts, mastery, recommendations] = await Promise.all([
+  const [recentAttemptsDesc, mastery, recommendations] = await Promise.all([
     prisma.testAttempt.findMany({
       where: { studentId, status: "SUBMITTED" },
       include: { test: { select: { titleEn: true, slug: true, mode: true } } },
-      orderBy: { submittedAt: "asc" },
+      orderBy: { submittedAt: "desc" },
       take: 12,
     }),
     prisma.masteryScore.findMany({
@@ -123,6 +123,8 @@ export async function getDashboardData(studentId: string) {
       take: 4,
     }),
   ]);
+
+  const attempts = [...recentAttemptsDesc].reverse();
 
   const totalQuestions = attempts.reduce((sum, item) => sum + item.correctCount + item.incorrectCount + item.skippedCount, 0);
   const totalCorrect = attempts.reduce((sum, item) => sum + item.correctCount, 0);
@@ -178,4 +180,47 @@ export async function getAttemptResult(attemptId: string, studentId: string) {
       performanceRecords: { include: { topic: true, subject: true } },
     },
   });
+}
+
+export async function getDashboardStudyPlanSummary(studentId: string) {
+  const now = new Date();
+  const [activePlan, dueRevisionsCount, nextRevision] = await Promise.all([
+    prisma.studyPlan.findFirst({
+      where: { studentId, status: "ACTIVE" },
+      select: {
+        id: true,
+        title: true,
+        items: { select: { id: true, isCompleted: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.revisionItem.count({
+      where: { studentId, status: { in: ["PENDING", "IN_PROGRESS"] }, dueAt: { lte: now } },
+    }),
+    prisma.revisionItem.findFirst({
+      where: { studentId, status: { in: ["PENDING", "IN_PROGRESS"] } },
+      orderBy: { dueAt: "asc" },
+      select: {
+        id: true,
+        dueAt: true,
+        topic: { select: { titleEn: true } },
+      },
+    }),
+  ]);
+
+  const totalTasks = activePlan?.items.length ?? 0;
+  const completedTasks = activePlan?.items.filter((i) => i.isCompleted).length ?? 0;
+  const pendingTasks = totalTasks - completedTasks;
+  const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  return {
+    hasActivePlan: Boolean(activePlan),
+    planTitle: activePlan?.title ?? null,
+    totalTasks,
+    completedTasks,
+    pendingTasks,
+    progressPercent,
+    dueRevisionsCount,
+    nextRevision: nextRevision ? { topicTitle: nextRevision.topic.titleEn, dueAt: nextRevision.dueAt } : null,
+  };
 }

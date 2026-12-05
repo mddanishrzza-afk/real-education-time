@@ -5,14 +5,17 @@ import { redirect } from "next/navigation";
 import { ProgressRing } from "@/components/progress-ring";
 import { getCurrentUser } from "@/lib/auth";
 import { clamp, formatDate, formatDuration } from "@/lib/format";
-import { getDashboardData } from "@/lib/queries";
+import { getDashboardData, getDashboardStudyPlanSummary } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Student dashboard" };
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user?.studentProfile) redirect("/login");
-  const data = await getDashboardData(user.studentProfile.id);
+  const [data, studySummary] = await Promise.all([
+    getDashboardData(user.studentProfile.id),
+    getDashboardStudyPlanSummary(user.studentProfile.id),
+  ]);
   const latest = data.attempts.at(-1);
   const recommendation = data.recommendations[0];
   const recommendationHref = recommendation?.actionUrl || "/tests/class-9-foundation-diagnostic";
@@ -27,7 +30,7 @@ export default async function DashboardPage() {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div><p className="text-sm font-bold text-brand-600">नमस्ते, {user.name.split(" ")[0]} 👋</p><h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">Here&apos;s your learning pulse.</h1><p className="mt-2 text-sm text-muted">{user.studentProfile.academicClass?.nameEn} • {user.studentProfile.board?.nameEn}</p></div>
-        <div className="flex items-center gap-3"><div className="surface flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black"><Flame size={18} className="text-orange-500" /> {user.studentProfile.currentStreak} day streak</div><div className="surface hidden items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black sm:flex"><Trophy size={18} className="text-amber-500" /> {user.studentProfile.xp} XP</div></div>
+        <div className="flex flex-wrap items-center gap-3"><Link href="/study-plan" className="focus-ring surface flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-500/10">Study Plan <ArrowRight size={15} /></Link><div className="surface flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black"><Flame size={18} className="text-orange-500" /> {user.studentProfile.currentStreak} day streak</div><div className="surface hidden items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black sm:flex"><Trophy size={18} className="text-amber-500" /> {user.studentProfile.xp} XP</div></div>
       </div>
 
       <section className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Performance summary">
@@ -68,6 +71,26 @@ export default async function DashboardPage() {
       </section>
 
       {latest && <section className="surface mt-5 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-black uppercase tracking-wider text-muted">Latest completed test</p><h2 className="mt-1 font-black">{latest.test.titleEn}</h2><p className="mt-1 text-xs text-muted">{formatDate(latest.submittedAt!)} • {formatDuration(latest.durationSeconds)} • {latest.correctCount} correct</p></div><div className="text-left sm:text-right"><p className="text-2xl font-black">{latest.score}/{latest.maxScore}</p><p className="text-xs font-bold text-muted">{Math.round(latest.accuracy)}% accuracy</p></div></section>}
+
+      <section className="surface mt-5 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between" aria-label="Study Planner summary">
+        <div>
+          <p className="text-xs font-black uppercase tracking-wider text-brand-600">Study Planner v0.2</p>
+          <h2 className="mt-1 font-black">{studySummary.hasActivePlan ? studySummary.planTitle : "Build your daily study plan"}</h2>
+          <p className="mt-1 text-xs text-muted">
+            {studySummary.hasActivePlan
+              ? `${studySummary.completedTasks}/${studySummary.totalTasks} tasks done (${studySummary.progressPercent}%) • ${studySummary.pendingTasks} pending • ${studySummary.dueRevisionsCount} due revision(s)`
+              : "Take your diagnostic or generate a personalized plan to organize today's study."}
+          </p>
+          {studySummary.nextRevision && (
+            <p className="mt-1 text-xs font-bold text-muted">
+              Next revision: {studySummary.nextRevision.topicTitle} ({formatDate(studySummary.nextRevision.dueAt)})
+            </p>
+          )}
+        </div>
+        <Link href="/study-plan" className="focus-ring inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-black text-white hover:bg-brand-700">
+          {studySummary.hasActivePlan ? "Open Study Plan" : "Create Plan"} <ArrowRight size={14} />
+        </Link>
+      </section>
     </div>
   );
 }

@@ -82,6 +82,40 @@ button, a { touch-action: manipulation; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+html.ret-splash-pending body {
+  background: #000e30;
+}
+
+html.ret-splash-pending body > *:not([data-splash-root]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes splash-icon-in {
+  0% { opacity: 0; transform: scale(0.88); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes splash-glow-in {
+  0% { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 0.75; transform: scale(1.08); }
+}
+
+@keyframes splash-letter-in {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splash-fade-up {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splash-progress {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
 @page { size: A4 landscape; margin: 8mm; }
 
 @media print {

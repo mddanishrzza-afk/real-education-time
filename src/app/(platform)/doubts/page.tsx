@@ -44,13 +44,18 @@ export default async function DoubtsPage() {
       }
     : null;
 
+  const tutorLanguage =
+    user.preferredLanguage === "HINDI" || user.preferredLanguage === "HINGLISH"
+      ? user.preferredLanguage
+      : "ENGLISH";
+
   return (
     <DoubtTutor
       topics={topics}
       initialConversations={initialConversations}
       initialConversation={initialConversation}
       provider={getTutorProviderStatus()}
-      preferredLanguage={user.preferredLanguage}
+      preferredLanguage={tutorLanguage}
     />
   );
 }

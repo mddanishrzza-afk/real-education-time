@@ -108,11 +108,18 @@ export async function verifyQuestion(
       include: { metadata: true, translations: true },
     });
 
+    const reviewDecision =
+      input.decision === "APPROVE"
+        ? "APPROVED"
+        : input.decision === "REJECT"
+          ? "REJECTED"
+          : "CHANGES_REQUESTED";
+
     await tx.contentReview.create({
       data: {
         questionId,
         reviewerId: adminUserId,
-        decision: input.decision,
+        decision: reviewDecision,
         notes: input.notes,
       },
     });

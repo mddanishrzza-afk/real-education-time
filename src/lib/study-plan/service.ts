@@ -91,7 +91,7 @@ async function loadStudentEvidence(studentId: string) {
       subjectName: row.topic.chapter.offering.subject.nameEn,
       masteryScore: row.score,
       accuracy: acc && acc.total > 0 ? Math.round((acc.correct / acc.total) * 100) : null,
-      attemptsCount: row.attemptsCount,
+      attemptsCount: row.evidenceCount,
     };
   });
 

@@ -12,7 +12,7 @@ export default async function QuestionsPage() {
 
   const [boards, classes, subjects] = await Promise.all([
     prisma.board.findMany({ select: { id: true, nameEn: true }, orderBy: { nameEn: "asc" } }),
-    prisma.academicClass.findMany({ select: { id: true, nameEn: true }, orderBy: { gradeNumber: "asc" } }),
+    prisma.academicClass.findMany({ select: { id: true, nameEn: true }, orderBy: { levelOrder: "asc" } }),
     prisma.subject.findMany({ select: { id: true, nameEn: true }, orderBy: { nameEn: "asc" } }),
   ]);
 

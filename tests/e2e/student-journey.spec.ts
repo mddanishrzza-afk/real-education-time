@@ -61,8 +61,12 @@ test.describe("REAL STUDY — Student Journey & Security E2E", () => {
 
     const studyPlanA = await pageA.request.get("/api/v1/study-plan");
     expect(studyPlanA.ok()).toBeTruthy();
-    const planJsonA = (await studyPlanA.json().catch(() => null)) as { tasks?: Array<{ id: string }> } | null;
-    const taskIdA = planJsonA?.tasks?.[0]?.id;
+    const planJsonA = (await studyPlanA.json().catch(() => null)) as {
+      tasks?: Array<{ id: string; status?: string }>;
+    } | null;
+    const taskA = planJsonA?.tasks?.[0];
+    const taskIdA = taskA?.id;
+    const taskStatusBefore = taskA?.status;
 
     const contextB = await browser.newContext();
     const pageB = await contextB.newPage();
@@ -72,26 +76,54 @@ test.describe("REAL STUDY — Student Journey & Security E2E", () => {
     await pageB.fill('input[type="email"], input[name="email"]', uniqueEmail);
     await pageB.fill('input[type="password"], input[name="password"]', "StudentB@12345");
     const submitReg = pageB.locator('button[type="submit"]');
-    if (await submitReg.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await submitReg.click();
-    }
+    await expect(submitReg).toBeVisible();
+    await submitReg.click();
+    await pageB.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await expect(pageB).toHaveURL(/\/dashboard/);
 
     // Student B must not see Student A's admin or cross-user resources
     const adminResB = await pageB.request.get("/api/v1/admin/questions");
     expect([401, 403]).toContain(adminResB.status());
 
-    // Student B cannot read or submit Student A's attempt if an attemptId exists
+    // Student B cannot modify Student A's study-plan task
+    expect(taskIdA).toBeTruthy();
+    const patchTaskB = await pageB.request.patch(`/api/v1/study-plan/tasks/${taskIdA}`, {
+      data: { status: "COMPLETED" },
+    });
+    expect([401, 403, 404]).toContain(patchTaskB.status());
+
+    // Student B cannot read or submit Student A's attempt
     const attemptListA = await pageA.request.get("/api/v1/attempts");
-    if (attemptListA.ok()) {
-      const dataA = (await attemptListA.json().catch(() => null)) as { attempts?: Array<{ id: string }> } | null;
-      const attemptIdA = dataA?.attempts?.[0]?.id;
-      if (attemptIdA) {
-        const readAttemptB = await pageB.request.get(`/api/v1/attempts/${attemptIdA}`);
-        expect([401, 403, 404]).toContain(readAttemptB.status());
-        const submitAttemptB = await pageB.request.post(`/api/v1/attempts/${attemptIdA}/submit`);
-        expect([401, 403, 404]).toContain(submitAttemptB.status());
-      }
-    }
+    expect(attemptListA.ok()).toBeTruthy();
+    const dataA = (await attemptListA.json()) as {
+      attempts?: Array<{ id: string; status?: string; score?: number | null }>;
+    };
+    const attemptA = dataA?.attempts?.[0];
+    const attemptIdA = attemptA?.id;
+    expect(attemptIdA).toBeTruthy();
+
+    const readAttemptB = await pageB.request.get(`/api/v1/attempts/${attemptIdA}`);
+    expect([401, 403, 404]).toContain(readAttemptB.status());
+    const submitAttemptB = await pageB.request.post(`/api/v1/attempts/${attemptIdA}/submit`);
+    expect([401, 403, 404]).toContain(submitAttemptB.status());
+
+    // Verify Student A's task status and attempt state remain unchanged after Student B's unauthorized attempts
+    const studyPlanAAfter = await pageA.request.get("/api/v1/study-plan");
+    expect(studyPlanAAfter.ok()).toBeTruthy();
+    const planJsonAAfter = (await studyPlanAAfter.json()) as {
+      tasks?: Array<{ id: string; status?: string }>;
+    };
+    const taskAAfter = planJsonAAfter.tasks?.find((t) => t.id === taskIdA);
+    expect(taskAAfter?.status).toBe(taskStatusBefore);
+
+    const attemptListAAfter = await pageA.request.get("/api/v1/attempts");
+    expect(attemptListAAfter.ok()).toBeTruthy();
+    const dataAAfter = (await attemptListAAfter.json()) as {
+      attempts?: Array<{ id: string; status?: string; score?: number | null }>;
+    };
+    const attemptAAfter = dataAAfter.attempts?.find((a) => a.id === attemptIdA);
+    expect(attemptAAfter?.status).toBe(attemptA?.status);
+    expect(attemptAAfter?.score).toBe(attemptA?.score);
 
     await contextA.close();
     await contextB.close();

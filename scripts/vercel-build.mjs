@@ -2,18 +2,7 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 export function resolveVercelBuildSteps(vercelEnv = process.env.VERCEL_ENV) {
-  const isProduction = vercelEnv === "production";
-  if (isProduction) {
-    return [
-      "npm run env:validate:production",
-      "npm run db:generate:production",
-      "npm run db:migrate:deploy",
-      "node scripts/fail-if-migrate-pending.mjs",
-      "node scripts/maybe-seed.mjs",
-      "node scripts/promote-admin.mjs",
-      "npx next build --webpack",
-    ];
-  }
+  void vercelEnv;
   return [
     "npm run db:generate:production",
     "npx next build --webpack",

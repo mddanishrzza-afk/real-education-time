@@ -53,7 +53,10 @@ export async function POST(request: Request) {
     try {
       await sendPasswordResetEmail(user.email, user.name, resetToken.token);
     } catch (error) {
-      console.error("Password reset email delivery failed", { userId: user.id, error });
+      console.error("Password reset email delivery failed", {
+        userId: user.id,
+        reason: error instanceof Error ? error.message : "Unknown email error",
+      });
     }
     const usesDevelopmentConsole =
       process.env.NODE_ENV !== "production" &&

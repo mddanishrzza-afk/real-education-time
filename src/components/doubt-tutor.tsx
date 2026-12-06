@@ -19,9 +19,10 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 type Language = "ENGLISH" | "HINDI" | "HINGLISH";
+type StoredLanguage = Language | "URDU" | "BENGALI";
 type Topic = { id: string; titleEn: string; titleHi: string | null; chapterTitleEn: string; subjectNameEn: string };
 type ConversationSummary = {
-  id: string; title: string; language: Language; topicId: string | null; provider: string | null;
+  id: string; title: string; language: StoredLanguage; topicId: string | null; provider: string | null;
   updatedAt: string; messageCount: number; preview: string;
 };
 export type MessageMetadata = {

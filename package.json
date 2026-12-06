@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "build:production": "npm run db:generate:production && next build --webpack",
-    "vercel-build": "npm run env:validate:production && npm run db:generate:production && npm run db:migrate:deploy && node scripts/fail-if-migrate-pending.mjs && node scripts/maybe-seed.mjs && node scripts/promote-admin.mjs && next build --webpack",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -37,26 +37,30 @@
     "test:e2e:honesty": "node scripts/payment-honesty-smoke.cjs",
     "test:e2e:certificate": "node scripts/certificate-smoke.cjs"
   },
+  "overrides": {
+    "dompurify": "^3.4.19"
+  },
   "dependencies": {
     "@prisma/client": "6.19.3",
     "bcryptjs": "3.0.3",
     "html2canvas-pro": "^2.5.0",
     "jspdf": "^4.2.1",
     "lucide-react": "0.468.0",
-    "next": "16.3.1",
+    "next": "^16.5.0",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "zod": "4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "22.15.3",
     "@types/qrcode": "^1.5.5",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.3.1",
+    "eslint-config-next": "^16.5.0",
     "jsqr": "^1.4.0",
     "playwright": "^1.62.1",
     "prisma": "6.19.3",

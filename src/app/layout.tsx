@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { PwaRegistration } from "@/components/pwa-registration";
+import { SplashScreen } from "@/components/splash-screen";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     icon: [{ url: "/favicon.ico" }, { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "RET Learn" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Real Study" },
   formatDetection: { telephone: false },
   robots: { index: true, follow: true },
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
@@ -61,7 +62,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
-      <body>{children}<PwaRegistration /></body>
+      <body><SplashScreen />{children}<PwaRegistration /></body>
     </html>
   );
 }

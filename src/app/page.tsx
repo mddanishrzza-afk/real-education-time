@@ -6,7 +6,6 @@ import {
   Check,
   ChevronRight,
   Clock3,
-  Facebook,
   FlaskConical,
   Instagram,
   Languages,
@@ -32,7 +31,6 @@ const features = [
 
 const socialLinks = [
   { label: "YouTube", href: "https://www.youtube.com/@Realeducationtime", icon: Youtube, tone: "hover:border-red-300 hover:bg-red-50 hover:text-red-600 dark:hover:border-red-500/30 dark:hover:bg-red-500/10" },
-  { label: "Facebook", href: "https://www.facebook.com/RealEducationTime/", icon: Facebook, tone: "hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 dark:hover:border-blue-500/30 dark:hover:bg-blue-500/10" },
   { label: "Instagram", href: "https://www.instagram.com/realeducationtime/", icon: Instagram, tone: "hover:border-fuchsia-300 hover:bg-fuchsia-50 hover:text-fuchsia-600 dark:hover:border-fuchsia-500/30 dark:hover:bg-fuchsia-500/10" },
 ];
 

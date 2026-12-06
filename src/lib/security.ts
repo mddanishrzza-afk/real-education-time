@@ -15,6 +15,11 @@ function rateLimitKey(request: Request, scope: string) {
 
 function enforceDevelopmentRateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
+  if (developmentBuckets.size > 1000) {
+    for (const [k, bucket] of developmentBuckets.entries()) {
+      if (bucket.resetAt <= now) developmentBuckets.delete(k);
+    }
+  }
   const current = developmentBuckets.get(key);
   if (!current || current.resetAt <= now) {
     developmentBuckets.set(key, { count: 1, resetAt: now + windowMs });
@@ -97,9 +102,7 @@ export function assertTrustedMutation(request: Request) {
     throw new ApiError(403, "INVALID_ORIGIN", "Invalid request origin.");
   }
 
-  const allowedHosts = [request.headers.get("host"), request.headers.get("x-forwarded-host")]
-    .filter(Boolean)
-    .flatMap((host) => host!.split(",").map((value) => value.trim()));
+  const allowedHosts: string[] = [];
   const appUrl = process.env.APP_URL;
   if (appUrl) {
     try {
@@ -107,6 +110,10 @@ export function assertTrustedMutation(request: Request) {
     } catch {
       // Environment validation reports malformed APP_URL; do not trust it here.
     }
+  }
+  if (allowedHosts.length === 0) {
+    const host = request.headers.get("host");
+    if (host) allowedHosts.push(host.trim());
   }
 
   if (allowedHosts.length > 0 && !allowedHosts.includes(originHost)) {
